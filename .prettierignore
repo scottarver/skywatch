@@ -1,0 +1,9 @@
+leaflet.*
+astronomy.js
+*.json
+*.jpg
+*.txt
+
+app.js
+dist/
+src/routeTree.gen.ts

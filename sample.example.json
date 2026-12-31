@@ -1,0 +1,65 @@
+{
+  "now": 1704067200000,
+  "ac": [
+    {
+      "lat": 38.75,
+      "lon": -105.9,
+      "alt_baro": 21000,
+      "track": 260,
+      "gs": 320,
+      "hex": "ab0000",
+      "flight": "DEMO 101",
+      "seen_pos": 0
+    },
+    {
+      "lat": 38.38,
+      "lon": -106.1,
+      "alt_baro": 33000,
+      "track": 95,
+      "gs": 330,
+      "hex": "ab0001",
+      "flight": "DEMO 102",
+      "seen_pos": 0
+    },
+    {
+      "lat": 38.71,
+      "lon": -106.14,
+      "alt_baro": 27000,
+      "track": 225,
+      "gs": 340,
+      "hex": "ab0002",
+      "flight": "DEMO 103",
+      "seen_pos": 0
+    },
+    {
+      "lat": 38.45,
+      "lon": -105.78,
+      "alt_baro": 30500,
+      "track": 315,
+      "gs": 350,
+      "hex": "ab0003",
+      "flight": "DEMO 104",
+      "seen_pos": 0
+    },
+    {
+      "lat": 38.8,
+      "lon": -106,
+      "alt_baro": 8700,
+      "track": 20,
+      "gs": 360,
+      "hex": "ab0004",
+      "flight": "DEMO 105",
+      "seen_pos": 0
+    },
+    {
+      "lat": 39.15,
+      "lon": -105.97,
+      "alt_baro": 9400,
+      "track": 10,
+      "gs": 370,
+      "hex": "ab0005",
+      "flight": "DEMO 106",
+      "seen_pos": 0
+    }
+  ]
+}

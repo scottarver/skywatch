@@ -1,0 +1,169 @@
+{
+  "defaultProfile": "Alpine",
+  "profiles": [
+    {
+      "name": "Alpine",
+      "camera": "Demo",
+      "cfg": {
+        "lat": 39,
+        "lon": -106,
+        "height": 150,
+        "heading": 180,
+        "pitch": 7,
+        "roll": 0,
+        "fov": 50,
+        "k1": 0,
+        "k2": 0
+      },
+      "marks": [],
+      "method": "Synthetic"
+    }
+  ],
+  "peaks": [
+    [
+      "Northstar",
+      38.58,
+      -106,
+      4200
+    ],
+    [
+      "East Spire",
+      38.64,
+      -105.91,
+      2850
+    ],
+    [
+      "West Horn",
+      38.62,
+      -106.13,
+      2990
+    ],
+    [
+      "Echo Peak",
+      38.5,
+      -106.22,
+      3050
+    ],
+    [
+      "Pine Ridge",
+      38.86,
+      -105.94,
+      650
+    ],
+    [
+      "Cedar Hill",
+      38.82,
+      -106.08,
+      830
+    ]
+  ],
+  "anchors": [],
+  "solar": [],
+  "stars": [],
+  "foothills": [],
+  "displayDefaults": {
+    "peaks": true,
+    "hills": false,
+    "ridge": false,
+    "horizon": false,
+    "stars": false,
+    "sunMoon": false,
+    "planes": true,
+    "labels": true,
+    "trails": true,
+    "camNames": true,
+    "camHeight": false,
+    "camDist": false,
+    "camBearing": false,
+    "camFlight": true,
+    "camAlt": true,
+    "camAircraftDist": true,
+    "camSpeed": false,
+    "camType": false,
+    "camRegistration": false,
+    "mapPeaks": true,
+    "mapHills": true,
+    "mapNames": true,
+    "mapHeight": false,
+    "mapDist": false,
+    "mapBearing": false,
+    "mapPlanes": true,
+    "mapLabels": true,
+    "mapAlt": false,
+    "mapSpeed": false,
+    "mapType": false,
+    "mapRegistration": false,
+    "mapAircraftDist": false,
+    "mapSector": true,
+    "camSize": 12,
+    "mapSize": 12,
+    "opacity": 92,
+    "mag": 4.5,
+    "starNames": true,
+    "skyAngles": false,
+    "refract": true,
+    "trailSeconds": 30,
+    "prediction": true,
+    "units": "mi",
+    "range": 100,
+    "minAlt": 0,
+    "maxAlt": 60000,
+    "blockEarth": true,
+    "blockLand": true,
+    "disabled": [],
+    "bearings": true,
+    "depth": true,
+    "side": "both",
+    "pois": false,
+    "mapPois": false,
+    "level": false,
+    "fillFrame": false,
+    "fullReplay": false,
+    "earthScale": "auto"
+  },
+  "sightlines": {
+    "origin": [
+      39,
+      -106,
+      150
+    ],
+    "samples": [
+      [
+        [
+          0.5,
+          -50
+        ]
+      ],
+      [
+        [
+          0.5,
+          -50
+        ]
+      ],
+      [
+        [
+          0.5,
+          -50
+        ]
+      ],
+      [
+        [
+          0.5,
+          250
+        ]
+      ],
+      [
+        [
+          0.5,
+          -50
+        ]
+      ],
+      [
+        [
+          0.5,
+          -50
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Skywatch</title
+  ><link rel="stylesheet" href="leaflet.css" /><link
+    rel="stylesheet"
+    href="style.css"
+  />
+  <script>
+    window.addEventListener("error", (e) => {
+      const s = document.getElementById("status");
+      if (s && e.message) s.textContent = "Display error · " + e.message;
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      const s = document.getElementById("status");
+      if (s) s.textContent = "Update error · " + e.reason;
+    });
+  </script>
+  <script src="astronomy.js"></script>
+  <script src="leaflet.js"></script>
+
+  <header>
+    <div class="mast">
+      <div class="brand">
+        <svg
+          width="44"
+          height="40"
+          viewBox="0 0 44 40"
+          fill="none"
+          stroke="#9ce8ce"
+          stroke-width="2.4"
+        >
+          <path d="M2 32 18 8l8 12 5-7 12 19H2m10-15 6 3 4-5M18 32l8-12" />
+          <circle cx="33" cy="6" r="3" fill="#9ce8ce" />
+        </svg>
+        Skywatch
+      </div>
+      <h1>Alpine demo</h1>
+      <span class="space"></span><time id="clock"></time>
+      <button id="alerts" aria-pressed="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1"
+          /></svg
+        ><span>Alerts</span>
+      </button>
+      <button
+        id="debug"
+        title="Download debug JSON · Includes camera coordinates and aircraft history"
+        aria-label="Download debug JSON with camera coordinates and aircraft history"
+      >
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M8 8h8a2 2 0 0 1 2 2v5a6 6 0 0 1-12 0v-5a2 2 0 0 1 2-2ZM9 8V6a3 3 0 0 1 6 0v2M12 13v8M6 11 3 8m3 6H2m5 4-4 3M18 11l3-3m-3 6h4m-5 4 4 3"
+          /></svg
+        ><span>Debug</span>
+      </button>
+      <button popovertarget="mediaMenu" id="mediaBtn">
+        <svg class="ico camera" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 6h4l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2 M8 13a4 4 0 1 0 8 0 4 4 0 0 0-8 0"
+          /></svg
+        >Source
+        <svg class="ico down" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <div id="mediaMenu" popover>
+        <button id="reset">
+          <svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M5 16a7 7 0 0 1 14 0M2 16h20M5 20h14M12 2v3M3 6l2 2m16-2-2 2"
+            /></svg
+          >Sunset
+        </button>
+        <button id="night">
+          <svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11" /></svg
+          >Night sky
+        </button>
+        <button id="webcam">
+          <svg class="ico film" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h12v12H3zM15 10l6-3v10l-6-3" /></svg
+          >Webcam
+        </button>
+      </div>
+      <button id="browse">
+        <svg class="ico folder" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z" /></svg
+        >Open media
+      </button>
+      <input hidden type="file" id="file" accept="video/*,image/*" />
+    </div>
+  </header>
+  <dialog id="devices">
+    <h3>Choose a video input</h3>
+    <p id="deviceHelp"></p>
+    <select id="device"></select
+    ><button id="useDevice">Use camera</button>
+    <button id="cancelDevice">Cancel</button>
+  </dialog>
+
+  <main>
+    <div class="layout">
+      <section class="viewer">
+        <div id="scene">
+          <img id="photo" src="alpine.svg" alt="Alpine demo at sunset" /><video
+            hidden
+            controls
+            playsinline
+            id="movie"
+          ></video
+          ><img id="replayImage" hidden alt="Recorded webcam frame" />
+          <div id="marks"></div>
+
+          <div class="sceneTools">
+            <div id="badge">Sunset</div>
+            <span class="space"></span>
+            <button
+              id="clean"
+              title="Hide overlays"
+              aria-label="Hide overlays"
+              aria-pressed="false"
+            >
+              <svg class="ico eye" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M2 12Q12-3 22 12Q12 27 2 12 M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"
+                />
+              </svg>
+            </button>
+            <button id="expand" title="Fullscreen" aria-label="Fullscreen">
+              <svg class="ico expand" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="viewerMeta">
+          <span id="source">Simulated landscape</span>
+          <span class="space"></span>
+          <div class="strip" id="legend">
+            <span style="color: #7bf0cf">● Camera side</span
+            ><span style="color: #ffbf69">● Beyond summit</span
+            ><span class="dashKey">Terrain hidden</span>
+          </div>
+
+          <div id="lineActions" hidden>
+            <button
+              id="undoImage"
+              title="Undo bearing"
+              aria-label="Undo bearing"
+            >
+              <svg class="ico undo" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v7h7M4 11C9 0 23 7 19 16q-2 5-10 4" />
+              </svg></button
+            ><button id="clearImage">Clear</button>
+          </div>
+        </div>
+        <div id="timeline">
+          <input
+            type="range"
+            id="scrub"
+            aria-label="Traffic time"
+            step="any"
+            disabled
+          />
+          <div class="transport">
+            <button id="play" aria-label="Play replay">
+              <svg class="ico play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 4v16l13-8Z" /></svg
+              ><svg class="ico pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14M16 5v14" />
+              </svg>
+            </button>
+            <button id="back" aria-label="Back 15 seconds">
+              <svg class="ico undo" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v7h7M4 11C9 0 23 7 19 16q-2 5-10 4" /></svg
+              >15s
+            </button>
+            <select id="rate" aria-label="Replay speed">
+              <option value=".5">½×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="5">5×</option>
+              <option value="10">10×</option>
+            </select>
+            <strong id="elapsed">Buffering…</strong><span id="depth"></span
+            ><span class="space"></span>
+            <label
+              ><svg class="ico clock" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 7v5l4 2" />
+              </svg>
+              <select id="minutes" aria-label="History length">
+                <option value="1">1 min</option>
+                <option value="2">2 min</option>
+                <option value="3">3 min</option>
+                <option value="4">4 min</option>
+                <option value="5" selected>5 min</option>
+                <option value="6">6 min</option>
+                <option value="7">7 min</option>
+                <option value="8">8 min</option>
+                <option value="9">9 min</option>
+                <option value="10">10 min</option>
+                <option value="11">11 min</option>
+                <option value="12">12 min</option>
+                <option value="13">13 min</option>
+                <option value="14">14 min</option>
+                <option value="15">15 min</option>
+                <option value="16">16 min</option>
+                <option value="17">17 min</option>
+                <option value="18">18 min</option>
+                <option value="19">19 min</option>
+                <option value="20">20 min</option>
+                <option value="21">21 min</option>
+                <option value="22">22 min</option>
+                <option value="23">23 min</option>
+                <option value="24">24 min</option>
+                <option value="25">25 min</option>
+                <option value="26">26 min</option>
+                <option value="27">27 min</option>
+                <option value="28">28 min</option>
+                <option value="29">29 min</option>
+                <option value="30">30 min</option>
+              </select>
+            </label>
+            <button id="goLive">Live</button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <nav class="tabs" aria-label="panel">
+          <button data-switch="panel" value="traffic">
+            <svg class="ico plane" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 3 15 21l-4-8-8-4Z M11 13 21 3" /></svg
+            >Traffic</button
+          ><button data-switch="panel" value="layers">
+            <svg class="ico layers" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"
+              /></svg
+            >Layers</button
+          ><button data-switch="panel" value="align">
+            <svg class="ico align" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0M12 1v5m0 12v5M1 12h5m12 0h5M11 12h2"
+              /></svg
+            >Align
+          </button>
+        </nav>
+        <div class="pane" id="traffic">
+          <div class="scope">
+            <div id="radar"></div>
+            <div class="totals">
+              <button data-switch="scope" value="frame">
+                <strong id="inFrame">0</strong>In frame
+              </button>
+              <button data-switch="scope" value="nearby">
+                <strong id="nearby">0</strong>Nearby
+              </button>
+              <button id="range" title="Visibility & range"></button>
+            </div>
+          </div>
+          <div id="list"></div>
+          <div id="feedPanel">
+            <input id="mode" type="hidden" value="sample" />
+            <div id="feedRoot"></div>
+            <div id="status" role="status">Connecting…</div>
+          </div>
+        </div>
+        <div class="pane" id="layers" hidden>
+          <h2>Camera</h2>
+          <div class="settings">
+            <label><input type="checkbox" data-key="level" />Level</label
+            ><label id="fillOption"
+              ><input type="checkbox" data-key="fillFrame" />Fill</label
+            >
+          </div>
+          <h2>Aircraft</h2>
+          <div class="settings">
+            <label
+              ><input
+                type="checkbox"
+                data-key="planes"
+                id="overlay"
+              />Aircraft</label
+            ><label
+              ><input type="checkbox" data-key="labels" id="labels" />Flight
+              labels</label
+            ><label
+              ><input
+                type="checkbox"
+                data-key="trails"
+                id="trails"
+              />Trails</label
+            ><label id="fullOption"
+              ><input type="checkbox" data-key="fullReplay" />Full replay</label
+            >
+            <select data-key="side" aria-label="Side of Summit">
+              <option value="both">Both sides</option>
+              <option value="near">Camera side</option>
+              <option value="far">Beyond summit</option>
+            </select>
+          </div>
+          <h2>Terrain</h2>
+          <div class="settings">
+            <label><input type="checkbox" data-key="peaks" />Peaks</label
+            ><label><input type="checkbox" data-key="hills" />Foothills</label
+            ><label><input type="checkbox" data-key="pois" />Park sites</label
+            ><label><input type="checkbox" data-key="ridge" />Ridgelines</label
+            ><label><input type="checkbox" data-key="bearings" />Bearings</label
+            ><label
+              ><input type="checkbox" data-key="depth" />Summit line</label
+            >
+          </div>
+          <h2>Sky</h2>
+          <div class="settings">
+            <label><input type="checkbox" data-key="horizon" />Horizon</label
+            ><label><input type="checkbox" data-key="stars" />Stars</label
+            ><label
+              ><input type="checkbox" data-key="sunMoon" />Sun & Moon</label
+            >
+          </div>
+          <div class="strip" id="skyBar" hidden>
+            <b>Sky time</b
+            ><select id="skyMode">
+              <option value="media">Media time</option>
+              <option value="live">Live / replay</option>
+              <option value="custom">Set time</option></select
+            ><input
+              id="skyDate"
+              type="datetime-local"
+              step="1"
+              aria-label="UTC sky date and time"
+            /><span>UTC</span><span id="skyInfo"></span
+            ><select id="celestial" aria-label="Sky object"></select
+            ><button id="markSky">Mark object</button>
+          </div>
+
+          <div id="options">
+            <details>
+              <summary>Audio alerts</summary>
+              <div class="strip">
+                <label
+                  >Volume
+                  <input type="range" min="1" max="100" id="volume" /></label
+                ><button id="testAlert">Test sound</button>
+              </div>
+            </details>
+            <details>
+              <summary>Camera labels</summary>
+              <div id="camOptions" class="settings"></div>
+            </details>
+            <details>
+              <summary>Map layers & labels</summary>
+              <div id="geoOptions" class="settings"></div>
+            </details>
+            <details>
+              <summary>Sky & motion</summary>
+              <div id="skyOptions" class="settings"></div>
+            </details>
+            <details>
+              <summary>Landmarks</summary>
+              <div id="landOptions" class="settings"></div>
+            </details>
+          </div>
+        </div>
+        <div class="pane" id="align" hidden>
+          <div id="profiles">
+            <label
+              >Camera
+              <select id="camera"></select></label
+            ><button id="addCamera">＋ Camera</button
+            ><label
+              >Calibration
+              <select id="preset"></select></label
+            ><span id="state"></span><button id="saveProfile">Save as…</button
+            ><button id="startup">Set as startup</button>
+          </div>
+
+          <div id="tune" hidden></div>
+          <button id="resetView">Reset view</button>
+        </div>
+      </aside>
+    </div>
+    <section class="analysis">
+      <nav class="tabs" aria-label="analysis">
+        <button data-switch="analysis" value="map">
+          <svg class="ico map" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16" /></svg
+          >Bearing map</button
+        ><button data-switch="analysis" value="range">
+          <svg class="ico chart" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3v17h18M5 15l4-5 4 2 6-8" /></svg
+          >Visibility & range</button
+        ><button data-switch="analysis" value="split">
+          <svg class="ico split" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h18v16H3zM12 4v16" /></svg
+          >Split
+        </button>
+      </nav>
+      <div id="panes">
+        <section id="mapPanel">
+          <div class="strip">
+            <span id="bearing"></span><span class="space"></span
+            ><button id="mapHome">Summit</button
+            ><button id="mapHills">Foothills</button
+            ><button id="sectorView">Camera</button
+            ><button id="allPlanes" aria-pressed="false">Full view</button
+            ><button id="summit">Draw to summit</button
+            ><button id="undoLine">Undo</button
+            ><button id="clearLines">Clear</button>
+          </div>
+          <div id="map"></div>
+          <div class="strip">
+            <span id="tileStatus"></span><span class="space"></span
+            ><strong id="pointer"></strong>
+          </div>
+          <div id="measurements"></div>
+        </section>
+        <section id="visibility">
+          <div class="strip">
+            <strong id="profileBearing"></strong><span id="earthSummary"></span
+            ><span class="space"></span
+            ><label
+              >Units
+              <select data-key="units">
+                <option value="mi">Miles</option>
+                <option value="nm">Nautical miles</option>
+                <option value="km">Kilometers</option>
+              </select></label
+            >
+          </div>
+          <div class="strip" id="filters">
+            <label
+              >Show aircraft within
+              <input
+                id="limit"
+                type="range"
+                min="1"
+                max="100"
+                step=".1"
+                data-key="range" />
+              <output id="limitText"></output
+            ></label>
+            <label
+              >Min ft
+              <input
+                type="number"
+                data-key="minAlt"
+                min="-1500"
+                max="100000"
+                step="100" /></label
+            ><label
+              >Max ft
+              <input
+                type="number"
+                data-key="maxAlt"
+                min="0"
+                max="120000"
+                step="100"
+            /></label>
+            <label
+              ><input type="checkbox" data-key="blockEarth" /> Hide below
+              horizon</label
+            >
+            <label
+              ><input type="checkbox" data-key="blockLand" /> Hide behind
+              ridges</label
+            >
+          </div>
+          <div class="strip" id="plotKey">
+            <span style="color: #ffbf69">● Terrain cutoff</span
+            ><span style="color: #66c8ff">● Earth cutoff</span
+            ><span style="color: #93a8bc">● All bearings</span
+            ><span class="space"></span
+            ><label
+              >Earth detail
+              <select data-key="earthScale">
+                <option value="auto">Auto</option>
+                <option>1×</option>
+                <option>5×</option>
+                <option>10×</option>
+                <option>25×</option>
+                <option>50×</option>
+              </select></label
+            >
+          </div>
+          <canvas
+            id="plot"
+            aria-label="Minimum visible altitude versus distance"
+          ></canvas>
+          <div class="strip">
+            <label
+              >Check distance
+              <input
+                id="inspect"
+                type="number"
+                min="0"
+                step=".1"
+                value="100" /></label
+            ><span id="reading"></span>
+          </div>
+        </section>
+      </div>
+    </section>
+    <details>
+      <summary>Data sources</summary>
+      <p>
+        <a href="https://globe.adsbexchange.com/">ADS-B Exchange</a>
+        ·
+        <a href="https://www.adsb.lol/docs/open-data/api">adsb.lol</a> under
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> ·
+        <a href="https://adsb.fi/">adsb.fi</a> ·
+        <a href="https://airplanes.live/">Airplanes.live</a>.
+      </p>
+      <p>
+        <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>
+        ·
+
+        <a href="https://github.com/ofrohn/d3-celestial">D3 Celestial</a>
+      </p>
+    </details>
+  </main>
+  <script src="app.js" type="module"></script>
+</html>
